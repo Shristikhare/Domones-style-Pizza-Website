@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Domones — Pizza Ordering (Demo)</title>
+  <meta name="description" content="Demo pizza ordering website inspired by Domino's — menu, cart, checkout mock" />
+  <style>
+    :root{--bg:#0b1220;--card:#071426;--accent:#ff5a3c;--muted:#aab6c0;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#05111a,#081826);color:#e8f6ff}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#ff7b59,#ff3b2f);display:flex;align-items:center;justify-content:center;font-weight:800}
+    nav{display:flex;gap:8px}
+    nav button{background:transparent;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer}
+    nav button.active{color:var(--accent);background:rgba(255,90,60,0.08)}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* Menu */
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .pizza{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02)}
+    .pizza img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+    .pizza h4{margin:0}
+    .price{font-weight:800;color:var(--accent)}
+
+    /* Cart */
+    .cart-list{display:flex;flex-direction:column;gap:10px}
+    .cart-item{display:flex;align-items:center;gap:10px}
+
+    /* Checkout */
+    .flex{display:flex;gap:12px}
+    .flex.col{flex-direction:column}
+
+    footer{margin-top:18px;color:var(--muted);text-align:center}
+
+    @media (max-width:920px){.hero{grid-template-columns:1fr} nav{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark">D</div>
+        <div>
+          <div style="font-size:13px;color:var(--muted)">Online Pizza</div>
+          <div style="font-weight:800;font-size:18px">Domones (Demo)</div>
+        </div>
+      </div>
+      <nav>
+        <button data-target="menu" class="active">Menu</button>
+        <button data-target="deals">Deals</button>
+        <button data-target="about">About</button>
+        <button data-target="contact">Contact</button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <section id="menuSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h2 style="margin:0">Menu</h2>
+            <div class="card" style="display:flex;gap:8px;align-items:center">
+              <div style="font-size:13px;color:var(--muted)">Cart</div>
+              <div id="cartCount" style="font-weight:800">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="margin-bottom:12px">
+              <input id="search" placeholder="Search pizzas, toppings..." style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e8f6ff" />
+            </div>
+            <div id="menuGrid" class="menu-grid"></div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="card">
+            <h3 style="margin-top:0">Your Order</h3>
+            <div id="cart" class="cart-list"></div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:800">Total</div>
+              <div id="total" style="font-weight:800">₹0</div>
+            </div>
+            <div style="margin-top:12px">
+              <button id="checkoutBtn" style="width:100%;padding:10px;border-radius:8px;border:0;background:var(--accent);color:#041">Proceed to Checkout</button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="card">
+            <h4 style="margin:0 0 6px">Quick Info</h4>
+            <div class="muted">Delivery in 30-45 mins. Taxes & delivery charges extra.</div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Deals / About / Contact sections (simple) -->
+      <section id="deals" style="display:none;margin-top:14px">
+        <div class="card"><h3>Deals</h3><p class="muted">Best ongoing offers</p><ul><li>2 Medium Pizzas @ ₹299</li><li>Buy 1 Get 1 on select pizzas</li></ul></div>
+      </section>
+
+      <section id="about" style="display:none;margin-top:14px">
+        <div class="card"><h3>About Domones</h3><p class="muted">This is a demo pizza ordering site created for learning and portfolio purposes. Not affiliated with Domino's.</p></div>
+      </section>
+
+      <section id="contact" style="display:none;margin-top:14px">
+        <div class="card"><h3>Contact</h3><p class="muted">For demo only. Replace with real contact details.</p></div>
+      </section>
+
+      <!-- Checkout modal (simple) -->
+      <div id="checkoutModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.7);align-items:center;justify-content:center;padding:18px;z-index:40">
+        <div style="background:#061426;padding:18px;border-radius:10px;max-width:600px;width:100%;color:#e8f6ff">
+          <h3>Checkout</h3>
+          <form id="checkoutForm">
+            <div style="display:flex;gap:12px;flex-direction:column">
+              <input id="custName" placeholder="Your name" required />
+              <input id="custPhone" placeholder="Phone" required />
+              <input id="custAddress" placeholder="Delivery address" required />
+              <div style="display:flex;gap:8px">
+                <button type="submit" style="background:var(--accent);border:0;padding:10px;border-radius:8px;color:#041">Place Order</button>
+                <button type="button" id="closeCheckout" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:var(--muted)">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+
+    <footer style="margin-top:18px;color:var(--muted);text-align:center">Demo site — replace branding & integrate real backend for production.</footer>
+  </div>
+
+  <script>
+    // ======= Sample menu data (edit as needed) ========
+    const MENU = [
+      {id:1,name:'Margherita',desc:'Classic cheese & tomato',price:199,img:'assets/pizza1.jpg'},
+      {id:2,name:'Pepperoni',desc:'Pepperoni & extra cheese',price:299,img:'assets/pizza2.jpg'},
+      {id:3,name:'Veggie Supreme',desc:'Bell peppers, onions, olives',price:279,img:'assets/pizza3.jpg'},
+      {id:4,name:'Farmhouse',desc:'Tomato, capsicum, mushrooms',price:259,img:'assets/pizza4.jpg'},
+      {id:5,name:'Cheese Burst',desc:'Extra cheesy base',price:349,img:'assets/pizza5.jpg'},
+      {id:6,name:'Mexican Green Wave',desc:'Jalapeno & spicy corn',price:319,img:'assets/pizza6.jpg'}
+    ];
+    // ================================================
+
+    const menuGrid = document.getElementById('menuGrid');
+    const cartEl = document.getElementById('cart');
+    const cartCount = document.getElementById('cartCount');
+    const totalEl = document.getElementById('total');
+    let CART = [];
+
+    function renderMenu(filter=''){
+      menuGrid.innerHTML = '';
+      const items = MENU.filter(i=> (i.name + ' ' + i.desc).toLowerCase().includes(filter.toLowerCase()));
+      items.forEach(p =>{
+        const d = document.createElement('div'); d.className='pizza';
+        d.innerHTML = `<img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Pizza'"/><h4>${escapeHtml(p.name)}</h4><div class="muted">${escapeHtml(p.desc)}</div><div style=\"display:flex;justify-content:space-between;align-items:center;margin-top:8px\"><div class=\"price\">₹${p.price}</div><button onclick=\"addToCart(${p.id})\" style=\"background:var(--accent);border:0;padding:8px;border-radius:8px;color:#041;cursor:pointer\">Add</button></div>`;
+        menuGrid.appendChild(d);
+      })
+    }
+
+    function addToCart(id){
+      const item = MENU.find(m=>m.id===id); if(!item) return;
+      const found = CART.find(c=>c.id===id);
+      if(found) found.qty +=1; else CART.push({id:item.id,name:item.name,price:item.price,qty:1});
+      renderCart();
+    }
+
+    function renderCart(){
+      cartEl.innerHTML = '';
+      let total = 0; let count=0;
+      CART.forEach(ci=>{
+        const row = document.createElement('div'); row.className='cart-item';
+        row.innerHTML = `<div style=\"flex:1\"><strong>${escapeHtml(ci.name)}</strong><div class=\"muted\">Qty: ${ci.qty}</div></div><div style=\"width:90px;text-align:right\">₹${ci.price*ci.qty}</div><div style=\"margin-left:8px;display:flex;gap:6px\"><button onclick=\"changeQty(${ci.id}, -1)\">-</button><button onclick=\"changeQty(${ci.id}, 1)\">+</button></div>`;
+        cartEl.appendChild(row);
+        total += ci.price * ci.qty; count += ci.qty;
+      })
+      cartCount.textContent = count;
+      totalEl.textContent = '₹' + total;
+    }
+
+    function changeQty(id, delta){
+      const idx = CART.findIndex(c=>c.id===id); if(idx===-1) return;
+      CART[idx].qty += delta; if(CART[idx].qty<=0) CART.splice(idx,1);
+      renderCart();
+    }
+
+    // search
+    document.getElementById('search').addEventListener('input', (e)=> renderMenu(e.target.value));
+
+    // navigation
+    document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click', ()=>{
+      document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      const t = b.dataset.target; document.getElementById('menuSection').style.display = (t==='menu') ? 'block' : 'none';
+      document.getElementById('deals').style.display = (t==='deals') ? 'block' : 'none';
+      document.getElementById('about').style.display = (t==='about') ? 'block' : 'none';
+      document.getElementById('contact').style.display = (t==='contact') ? 'block' : 'none';
+    }));
+
+    // checkout
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(CART.length===0){ alert('Cart is empty'); return; }
+      document.getElementById('checkoutModal').style.display = 'flex';
+    });
+    document.getElementById('closeCheckout').addEventListener('click', ()=> document.getElementById('checkoutModal').style.display='none');
+    document.getElementById('checkoutForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // For demo: summarize order and show confirmation
+      const name = document.getElementById('custName').value; const phone = document.getElementById('custPhone').value;
+      let summary = `Thank you ${name}! Your order has been placed.\nItems:\n`;
+      CART.forEach(c=> summary += `${c.name} x${c.qty} - ₹${c.price*c.qty}\n`);
+      summary += `Total: ${totalEl.textContent}`;
+      alert(summary);
+      // reset
+      CART = []; renderCart(); document.getElementById('checkoutModal').style.display='none';
+    });
+
+    // Helpers
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    // initial
+    renderMenu(); renderCart();
+
+    // NOTE: This is a demo. To make production-ready: integrate a backend (orders, payments), replace placeholder images, and follow brand/trademark rules if using real brand name/logo.
+  </script>
+</body>
+</html>
